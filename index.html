@@ -43,16 +43,15 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:20px;height:20px;m
 #state{position:fixed;right:32px;bottom:36px;font-size:13px;text-align:right;max-width:210px}
 #loading{position:fixed;left:0;right:0;top:46%;text-align:center;font-size:17px}
 #card{position:fixed;right:32px;top:92px;width:320px;background:#fff;border-radius:24px;padding:20px 22px 22px}#card h2{font-size:19px;font-weight:500;margin:0 0 4px}#card div{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-#signIn label{font-weight:500}#signIn input{display:block;font:inherit;font-size:16px;width:100%;min-height:46px;margin:6px 0 12px;padding:10px 14px;border:0;border-radius:12px;background:var(--fill)}#signIn+p:not([hidden]){margin:12px 0}
-#mailList{list-style:none;margin:0;padding:0}#mailList li{padding:0 0 18px;margin:0 0 18px;border-bottom:1px solid var(--line)}#mailList strong{font-weight:500;display:block}#mailList small{font-size:13px;color:var(--soft)}#mailList p{color:var(--ink);margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere}#mailList button{min-height:38px;padding:6px 14px;font-size:14px}
-#readAll{margin-left:auto;background:none;padding:8px 0;color:var(--soft)}
+#signIn label{font-weight:500}#signIn input{display:block;font:inherit;font-size:16px;width:100%;min-height:46px;margin:6px 0 12px;padding:10px 14px;border:0;border-radius:12px;background:var(--fill)}#signIn{margin-top:14px}#logSaid{margin-bottom:12px}#count{margin-left:6px;color:var(--soft)}#count:empty{display:none}details[open] #count{color:#fff}#log:not(.manage) .del{display:none}#manage{background:none;padding:0;min-height:32px;font-size:13px;color:var(--soft)}
+#logList{list-style:none;margin:0;padding:0}#logList li{padding:0 0 18px;margin:0 0 18px;border-bottom:1px solid var(--line)}#logList strong{font-weight:500;display:block}#logList small{font-size:13px;color:var(--soft)}#logList p{color:var(--ink);margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere}#logList button{min-height:38px;padding:6px 14px;font-size:14px}
 dialog{border:0;border-radius:24px;padding:30px;width:min(460px,calc(100vw - 24px));color:inherit;background:#fff}dialog::backdrop{background:#00000080}dialog h2{font-size:26px;font-weight:500;margin:0 0 4px}dialog label{display:block;font-weight:500;margin-top:16px}dialog input,textarea{display:block;font:inherit;font-size:16px;color:inherit;width:100%;min-height:46px;margin-top:6px;padding:10px 14px;border:1px solid transparent;border-radius:12px;background:var(--fill)}textarea{min-height:120px;resize:vertical}dialog input:focus,textarea:focus{outline:0;border-color:var(--ink);background:#fff}.acts{display:flex;gap:8px;margin-top:8px}#said{min-height:1.45em;margin-top:12px;color:var(--ink)}#extra{display:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #card button{padding:8px 15px}body:has(#tools details[open]) #dock{left:calc(50% + 170px)}
 @media(max-width:1400px){body:has(#tools details[open]) #state{display:none}}@media(max-width:1120px){#state{display:none}}
 @media(max-width:1060px){#apart{display:none}#dock{padding:6px}}
 @media(max-width:860px){header{left:18px;top:16px}h1{font-size:19px}header p{font-size:14px}#corner{right:12px;top:14px}#corner button{padding:8px 14px}#reset{display:none}
-#tools{left:0;right:0;top:auto;bottom:calc(12px + env(safe-area-inset-bottom));justify-content:safe center;overflow-x:auto;scrollbar-width:none}details{flex:none}summary{min-height:44px;padding:0 13px}
+#tools{left:0;right:0;top:auto;bottom:calc(12px + env(safe-area-inset-bottom));justify-content:safe center;overflow-x:auto;scrollbar-width:none}details{flex:none}#tools{gap:3px;padding:0 6px}summary{min-height:44px;padding:0 8px;font-size:13px}#count{margin-left:4px}
 .body{left:8px;right:8px;top:auto;bottom:calc(66px + env(safe-area-inset-bottom));width:auto;max-height:46dvh;padding:20px}
 #dock{left:50%!important;bottom:70px;gap:0;padding:4px;width:max-content}#apart{display:none}.steps button{padding:8px 16px}body:has(#tools details[open]) #dock,body:has(#tools details[open]) #card{display:none}#card{left:8px;right:8px;top:auto;bottom:126px;width:auto;padding:16px 18px}}
 </style>
@@ -63,6 +62,9 @@ dialog{border:0;border-radius:24px;padding:30px;width:min(460px,calc(100vw - 24p
 <header><h1>Modular Rescue Dropper</h1><p><span id="topWeight">2.8</span> kg, <span id="topHover">7.7</span> min hover</p></header>
 <div id="corner"><button id="reset">Reset view</button><button class="main" id="commentAll">Comment</button></div>
 <nav id="tools" aria-label="Options">
+  <details name="tool" id="log"><summary>Comments <span id="count"></span></summary><div class="body">
+    <p id="logSaid" role="status">Loading</p><ul id="logList"></ul><button id="manage" hidden>Delete comments</button>
+    <form id="signIn" hidden><input type="text" autocomplete="username" value="Drone comments" hidden><label for="password">Password for deleting</label><input id="password" type="password" required autocomplete="current-password"><button class="main">Continue</button></form></div></details>
   <details name="tool" id="weightPanel"><summary>Weight</summary><div class="body"><p class="big"><span id="weightTotal"></span> <small>g at take-off</small></p><ul id="weights"></ul><p class="fine">Click a row to find those parts on the drone. Weights come from the CAD, product pages and some assumptions. Nothing has been weighed yet.</p></div></details>
   <details name="tool" id="colour"><summary>Colour</summary><div class="body">
     <p>3D printed parts</p><p id="colourName" style="color:var(--ink);font-weight:500"></p>
@@ -85,9 +87,6 @@ dialog{border:0;border-radius:24px;padding:30px;width:min(460px,calc(100vw - 24p
       <dl><div><dt>Take-off weight</dt><dd><span id="weight"></span> g</dd></div><div><dt>Hover power</dt><dd><span id="watts"></span> W</dd></div><div><dt>Thrust to weight</dt><dd id="lift"></dd></div></dl></div>
     <p class="fine">An estimate, not a flight test. It uses 80% of the battery, 9 inch two-blade propellers, 200 g per box and the Raspberry Pi camera. Thrust to weight is at the 90 A battery limit. <span id="why"></span><a id="source" target="_blank" rel="noopener"></a>. The 3D model always shows the 2812 motors and the 4200 mAh battery, without boxes.</p></div></details>
   <details name="tool"><summary>Show</summary><div class="body"><label class="switch">Wires and plugs<input type="checkbox" role="switch" id="wires" checked></label><label class="switch">Screws and nuts<input type="checkbox" role="switch" id="screws" checked></label></div></details>
-  <details name="tool" id="inbox" hidden><summary>Comments</summary><div class="body">
-    <form id="signIn"><input type="text" autocomplete="username" value="Drone comments" hidden><label for="password">Password</label><input id="password" type="password" required autocomplete="current-password"><button class="main">Read comments</button></form>
-    <p id="mailSaid" role="status" hidden></p><div id="mail" hidden><ul id="mailList"></ul><button id="signOut">Sign out</button></div></div></details>
 </nav>
 <section id="card" hidden aria-live="polite"><h2 id="cardName"></h2><p id="cardInfo"></p><p id="cardNote"></p><div><button class="main" id="commentPart">Comment</button><button id="colourPart">Colour</button><button id="close">Close</button></div></section>
 <div id="dock"><div class="steps"><button data-apart="0">Together</button><button data-apart="50">Modules</button><button data-apart="100">Everything</button></div><input id="apart" type="range" min="0" max="100" value="0" aria-label="Take apart"><span id="apartText"></span></div>
@@ -95,9 +94,9 @@ dialog{border:0;border-radius:24px;padding:30px;width:min(460px,calc(100vw - 24p
 <dialog id="comment" aria-labelledby="ct">
   <form id="form"><h2 id="ct">Send a comment</h2><p id="about"></p>
     <label>Your name<input id="who" required maxlength="80" autocomplete="name"></label><label>Your comment<textarea id="note" required maxlength="4000"></textarea></label><input id="extra" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <p class="fine">Only the design team can read it. Your name and the view you see now are sent with it.</p><p id="said" role="status"></p>
-    <div class="acts"><button class="main" id="send">Send</button><button type="button" id="cancel">Cancel</button><button type="button" id="readAll">Read comments</button></div></form>
-  <div id="thanks" hidden><h2>Sent</h2><p>The design team has your comment.</p><div class="acts"><button class="main" id="done">Done</button></div></div>
+    <p class="fine">Everyone who opens this website can read your name and comment.</p><p id="said" role="status"></p>
+    <div class="acts"><button class="main" id="send">Send</button><button type="button" id="cancel">Cancel</button></div></form>
+  <div id="thanks" hidden><h2>Sent</h2><p>Your comment is in the log.</p><div class="acts"><button class="main" id="done">Done</button></div></div>
 </dialog>
 <script type="module" src="app.js"></script>
 </body>
