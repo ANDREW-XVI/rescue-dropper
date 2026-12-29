@@ -97,7 +97,7 @@ function join1(list, buf) {
 }
 
 // ---- the two droppers of each kind. Number 0 (right) drops first. Turned from the simulation axes to the drone's
-const COL = { body: "#f2f1ec", servo: "#2f6fd0", gear: "#ffd23f", bar1: "#d9364c", bar2: "#d9364c", buckle1: "#23262b", buckle2: "#23262b" }, sets = { A: [], B: [] }; let drops; const boxes = [];
+const COL = { body: "#f2f1ec", servo: "#2f6fd0", gear: "#ffd23f", bar1: "#d9364c", bar2: "#d9364c", buckle1: "#23262b", buckle2: "#23262b", clamp: "#f2f1ec" }, sets = { A: [], B: [] }; let drops; const boxes = [];
 function droppers(P, first) {
   for (const k of "AB") for (const s of [0, 1]) {
     const g = new THREE.Group(), m = {}, runs = first[k].straps[s + 1]; g.position.set(0, s ? 31 : -31, -2); g.rotation.z = (k === "A" ? 1 : -1) * Math.PI / 2 + s * Math.PI; inner.add(g);

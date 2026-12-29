@@ -50,7 +50,7 @@ dialog{border:0;border-radius:24px;padding:30px;width:min(460px,calc(100vw - 24p
 #card button{padding:8px 15px}body:has(#tools details[open]) #dock{left:calc(50% + 170px)}
 @media(max-width:1400px){body:has(#tools details[open]) #state{display:none}}@media(max-width:1120px){#state{display:none}}
 @media(max-width:1060px){#apart{display:none}#dock{padding:6px}}
-@media(max-width:860px){header{left:18px;top:16px}h1{font-size:19px}header p{font-size:14px}#corner{right:12px;top:14px}#corner button{padding:8px 14px}#reset,#corner a{display:none}
+@media(max-width:860px){header{left:18px;top:16px}h1{font-size:19px}header p{font-size:14px;max-width:calc(100vw - 150px)}#corner{right:12px;top:14px}#corner button{padding:8px 14px}#reset,#corner a{display:none}
 #tools{left:0;right:0;top:auto;bottom:calc(12px + env(safe-area-inset-bottom));justify-content:safe center;overflow-x:auto;scrollbar-width:none}details{flex:none}#tools{gap:3px;padding:0 6px}summary{min-height:44px;padding:0 8px;font-size:13px}#count{margin-left:4px}
 .body{left:8px;right:8px;top:auto;bottom:calc(66px + env(safe-area-inset-bottom));width:auto;max-height:46dvh;padding:20px}
 #dock{left:50%!important;bottom:70px;gap:0;padding:4px;width:max-content}#apart{display:none}.steps button{padding:8px 16px}body:has(#tools details[open]) #dock,body:has(#tools details[open]) #card{display:none}#card{left:8px;right:8px;top:auto;bottom:126px;width:auto;padding:16px 18px}}
@@ -59,13 +59,13 @@ dialog{border:0;border-radius:24px;padding:30px;width:min(460px,calc(100vw - 24p
 <body>
 <main id="stage"><canvas id="view" aria-label="3D model of the drone. Drag to turn, scroll to zoom, click a part to see what it is."></canvas></main>
 <p id="loading" role="status">Loading the 3D model (3 MB)</p>
-<header><h1>Modular Rescue Dropper</h1><p><span id="topWeight">2.8</span> kg, <span id="topHover">7.7</span> min hover</p></header>
+<header><h1>Modular Rescue Dropper</h1><p><span id="topWeight">2.55</span> kg without boxes, <span id="topHover">7.2</span> min hover <span id="topLoad">with 2 boxes</span></p></header>
 <div id="corner"><a href="drop/">Drop simulation</a><button id="reset">Reset view</button><button class="main" id="commentAll">Comment</button></div>
 <nav id="tools" aria-label="Options">
   <details name="tool" id="log"><summary>Comments <span id="count"></span></summary><div class="body">
     <p id="logSaid" role="status">Loading</p><ul id="logList"></ul><button id="manage" hidden>Delete comments</button>
     <form id="signIn" hidden><input type="text" autocomplete="username" value="Drone comments" hidden><label for="password">Password for deleting</label><input id="password" type="password" required autocomplete="current-password"><button class="main">Continue</button></form></div></details>
-  <details name="tool" id="weightPanel"><summary>Weight</summary><div class="body"><p class="big"><span id="weightTotal"></span> <small>g at take-off</small></p><ul id="weights"></ul><p class="fine">Click a row to find those parts on the drone. Weights come from the CAD, product pages and some assumptions. Nothing has been weighed yet.</p></div></details>
+  <details name="tool" id="weightPanel"><summary>Weight</summary><div class="body"><p class="big"><span id="weightTotal"></span> <small>g without the boxes</small></p><ul id="weights"></ul><p class="fine">Click a row to find those parts on the drone. Weights come from the CAD, product pages and some assumptions. The battery is included. Each box adds 200 g. Nothing has been weighed yet.</p></div></details>
   <details name="tool" id="colour"><summary>Colour</summary><div class="body">
     <p>3D printed parts</p><p id="colourName" style="color:var(--ink);font-weight:500"></p>
     <label class="switch" id="onlyRow" hidden><span id="onlyName"></span><input type="checkbox" role="switch" id="only"></label>
@@ -83,9 +83,9 @@ dialog{border:0;border-radius:24px;padding:30px;width:min(460px,calc(100vw - 24p
       <label><input type="radio" name="pack" value="2800">2800 mAh</label><label><input type="radio" name="pack" value="4200" checked>4200 mAh</label><label><input type="radio" name="pack" value="5200">5200 mAh</label></div></fieldset>
     <fieldset><legend>Payload</legend><div class="seg">
       <label><input type="radio" name="boxes" value="0">None</label><label><input type="radio" name="boxes" value="1">1 box</label><label><input type="radio" name="boxes" value="2" checked>2 boxes</label></div></fieldset>
-    <div id="result" aria-live="polite"><p class="big"><span id="hover">7.7</span> <small>min</small></p><p id="range"></p>
-      <dl><div><dt>Take-off weight</dt><dd><span id="weight"></span> g</dd></div><div><dt>Hover power</dt><dd><span id="watts"></span> W</dd></div><div><dt>Thrust to weight</dt><dd id="lift"></dd></div></dl></div>
-    <p class="fine">An estimate, not a flight test. It uses 80% of the battery, 9 inch two-blade propellers, 200 g per box and the Raspberry Pi camera. Thrust to weight is at the 90 A battery limit. <span id="why"></span><a id="source" target="_blank" rel="noopener"></a>. The 3D model always shows the 2812 motors and the 4200 mAh battery, without boxes.</p></div></details>
+    <div id="result" aria-live="polite"><p class="big"><span id="hover">7.2</span> <small>min <span id="load">with 2 boxes</span></small></p><p id="range"></p>
+      <dl><div><dt>Weight without boxes</dt><dd><span id="weight"></span> g</dd></div><div><dt>Hover power</dt><dd><span id="watts"></span> W</dd></div><div><dt>Thrust to weight</dt><dd id="lift"></dd></div></dl></div>
+    <p class="fine">An estimate, not a flight test. It uses 80% of the battery, 9 inch two-blade propellers, 200 g per box and the Raspberry Pi camera. Hover time, hover power and thrust to weight count the boxes you choose above. Thrust to weight is at the 90 A battery limit. <span id="why"></span><a id="source" target="_blank" rel="noopener"></a>. The 3D model always shows the 2812 motors and the 4200 mAh battery, without boxes.</p></div></details>
   <details name="tool"><summary>Show</summary><div class="body"><p style="margin-bottom:14px"><a href="drop/" style="color:var(--ink);font-weight:500">Open the drop simulation</a></p><label class="switch">Wires and plugs<input type="checkbox" role="switch" id="wires" checked></label><label class="switch">Screws and nuts<input type="checkbox" role="switch" id="screws" checked></label></div></details>
 </nav>
 <section id="card" hidden aria-live="polite"><h2 id="cardName"></h2><p id="cardInfo"></p><p id="cardNote"></p><div><button class="main" id="commentPart">Comment</button><button id="colourPart">Colour</button><button id="close">Close</button></div></section>
