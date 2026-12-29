@@ -26,6 +26,9 @@ input[type=range]{appearance:none;width:100%;height:44px;margin:4px 0 0;backgrou
 input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:var(--line)}input[type=range]::-moz-range-track{height:3px;border-radius:2px;background:var(--line)}
 input[type=range]::-webkit-slider-thumb{appearance:none;width:20px;height:20px;margin-top:-8.5px;border-radius:50%;background:var(--ink)}input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:var(--ink)}
 #apartText{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#calc fieldset{margin-top:20px}#calc legend{font-size:15px;text-align:left;margin-bottom:8px}#calc h2{margin:0}
+.steps label{position:relative;display:grid;place-items:center;min-height:44px;border-radius:4px;color:var(--soft);font-weight:500;font-size:14px;cursor:pointer}.steps label:hover{color:var(--ink)}.steps label:has(:checked){background:#fff;color:var(--ink);box-shadow:0 1px 4px #0002}.steps input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.steps label:has(:focus-visible){outline:3px solid #171a20;outline-offset:2px}
+#result{text-align:center;margin-top:28px}.big{font-size:56px;font-weight:500;line-height:1;letter-spacing:-.03em;color:var(--ink);margin-bottom:10px}.big small{font-size:20px;letter-spacing:0}#result dl{margin:22px 0 0}#result dd{font-size:20px}.fine{font-size:13px;margin-top:20px}.fine a{color:var(--ink)}
 .switch{display:flex;justify-content:space-between;align-items:center;min-height:48px;font-weight:500;cursor:pointer}
 .switch input{appearance:none;width:44px;height:24px;margin:0;border-radius:12px;background:#8e8e8e;position:relative;cursor:pointer;transition:background .25s}.switch input::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .25s}.switch input:checked{background:var(--blue)}.switch input:checked::after{transform:translateX(20px)}
 :focus-visible{outline:3px solid #171a20;outline-offset:2px}
@@ -46,18 +49,31 @@ dialog h2{font-size:26px;font-weight:500;margin:0 0 4px}dialog label{display:blo
 <body>
 <aside>
   <header><h1>Modular Rescue Dropper</h1><p>Version 2</p>
-    <dl><div><dt>Take-off weight</dt><dd>2.8 <small>kg</small></dd></div><div><dt>Hover time</dt><dd>7.7 <small>min</small></dd></div><div><dt>Wheelbase</dt><dd>500 <small>mm</small></dd></div></dl></header>
+    <dl><div><dt>Take-off weight</dt><dd><span id="topWeight">2.8</span> <small>kg</small></dd></div><div><dt>Hover time</dt><dd><span id="topHover">7.7</span> <small>min</small></dd></div><div><dt>Wheelbase</dt><dd>500 <small>mm</small></dd></div></dl></header>
   <section><h2 class="label" id="takeApart">Take apart</h2>
     <div class="steps"><button data-apart="0">Together</button><button data-apart="50">Modules</button><button data-apart="100">Everything</button></div>
     <input id="apart" type="range" min="0" max="100" value="0" aria-labelledby="takeApart"><span id="apartText"></span></section>
   <fieldset><legend>Camera</legend>
     <label class="pick"><input type="radio" name="cam" value="pi" checked><span>Raspberry Pi camera</span><small>With Pi Zero 2 W</small></label>
     <label class="pick"><input type="radio" name="cam" value="walksnail"><span>Walksnail Ascent Lite+</span><small>Live video</small></label></fieldset>
+  <section id="calc"><h2 class="label">Hover time</h2>
+    <fieldset><legend>Motor</legend>
+      <label class="pick"><input type="radio" name="motor" value="2812" checked><span>Readytosky 2812</span><small>900KV, in the design</small></label>
+      <label class="pick"><input type="radio" name="motor" value="2814"><span>EMAX PRO 2814</span><small>730KV</small></label>
+      <label class="pick"><input type="radio" name="motor" value="3115"><span>Readytosky 3115</span><small>900KV, 30 g heavier</small></label></fieldset>
+    <fieldset><legend>6S battery</legend><div class="steps">
+      <label><input type="radio" name="pack" value="2800">2800 mAh</label><label><input type="radio" name="pack" value="4200" checked>4200 mAh</label><label><input type="radio" name="pack" value="5200">5200 mAh</label></div></fieldset>
+    <fieldset><legend>Payload</legend><div class="steps">
+      <label><input type="radio" name="boxes" value="0">None</label><label><input type="radio" name="boxes" value="1">1 box</label><label><input type="radio" name="boxes" value="2" checked>2 boxes</label></div></fieldset>
+    <div id="result" aria-live="polite"><p class="big"><span id="hover">7.7</span> <small>min</small></p><p id="range"></p>
+      <dl><div><dt>Take-off weight</dt><dd><span id="weight"></span> <small>g</small></dd></div><div><dt>Hover power</dt><dd><span id="watts"></span> <small>W</small></dd></div><div><dt>Thrust to weight</dt><dd><span id="lift"></span></dd></div></dl></div>
+    <p class="fine">An estimate, not a flight test. It uses 80% of the battery, 9 inch two-blade propellers, 200 g per box and the Raspberry Pi camera. Thrust to weight is at the 90 A battery limit. <span id="why"></span><a id="source" target="_blank" rel="noopener"></a>. The 3D model always shows the 2812 motors and the 4200 mAh battery, without boxes.</p>
+  </section>
   <fieldset><legend>Show</legend>
     <label class="switch">Wires and plugs<input type="checkbox" role="switch" id="wires" checked></label>
     <label class="switch">Screws and nuts<input type="checkbox" role="switch" id="screws" checked></label></fieldset>
   <div class="end"><button class="main" id="commentAll">Send a comment</button>
-    <p>Weight and hover time are calculated with both 200 g boxes, which are not shown. Design under review. Nothing has been built, load tested or flown yet.</p></div>
+    <p>Design under review. Nothing has been built, load tested or flown yet.</p></div>
 </aside>
 <main id="stage">
   <canvas id="view" aria-label="3D model of the drone"></canvas>
