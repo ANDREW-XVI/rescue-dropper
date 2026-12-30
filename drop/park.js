@@ -1,7 +1,7 @@
-// Park scene for the strap droppers. Metres, z up. drops/: MuJoCo drops from park_record.py. latch.json: dropper parts from page_parts.py. scene/: trees and pictures from assets.py, sky.py and person.py. ../model.*: the drone.
+// Park scene for the droppers. Metres, z up. drops/: MuJoCo drops, A and B (straps) from park_record.py, C (payload cage) from cage_record.py. latch.json: strap dropper parts from page_parts.py. gear.*: the old landing gear, which the straps need. cage.json: axes of the gates and hooks. scene/: trees and pictures from assets.py, sky.py and person.py. ../model.*: the drone.
 import * as THREE from "three";
 const $ = i => document.getElementById(i), V3 = THREE.Vector3, M4 = THREE.Matrix4, small = innerWidth < 860;
-const st = { kind: "A", h: 1.5, tilt: 0, shake: 0, cam: "wide", slow: false };
+const st = { kind: "C", h: 1.5, tilt: 0, shake: 0, cam: "wide", slow: false };
 // story in seconds: take off, lean, drop 1, move on, drop 2, fly off. A drop is a recording of REC s, released T1 s into it
 const UP = 3, LEAN = 1, T1 = 1.5, REC = 4.08, MOVE = 2.4, OUT = 4, D1 = UP + LEAN, D2 = D1 + REC + MOVE, LEAVE = D2 + REC, END = LEAVE + OUT, STEP = 1.3;
 let seed = 7; const rnd = (a = 0, b = 1) => a + (b - a) * ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -80,14 +80,20 @@ function person(P) {      // the survivor, waving. scene/person.json is a plain 
   const soft = add(new THREE.CircleGeometry(.5, 32), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: paper(128, 128, c => { const l = c.createRadialGradient(64, 64, 0, 64, 64, 64); l.addColorStop(0, "#0a1606b0"); l.addColorStop(1, "#0a160600"); c.fillStyle = l; c.fillRect(0, 0, 128, 128); }) }), [3.15, 2.85, .03], scene, false); soft.scale.set(.6, 1.7, 1); soft.rotation.z = -.62;
 }
 
-// ---- the drone, joined into one mesh, with its old droppers and the second nose left out
-const drone = new THREE.Group(), inner = new THREE.Group(); inner.scale.setScalar(.001); drone.add(inner); scene.add(drone); const props = []; let legs;
-const CARBON = /^(plate_(top|bottom)|battery_tray|arm_(F|R)[LR]$|gear_(leg|skid))/, PRINTED = /^(mount_|battery_pad|gps_mast|antenna_clip|power_shelf|electronics_deck|nose_panel|esc_drawer|gear_(bracket|tee|foot))/;
-function build(all, buf) { join1(all.filter(p => !/^gear_/.test(p.m)), buf); legs = join1(all.filter(p => /^gear_/.test(p.m)), buf); }
+// ---- the drone, joined into one mesh, with the cage in parts of its own and the second nose left out
+const drone = new THREE.Group(), inner = new THREE.Group(); inner.scale.setScalar(.001); drone.add(inner); scene.add(drone); const props = [], sets = { A: [], B: [], C: [] }; let legs, frame, CAGE;
+const CARBON = /^(plate_(top|bottom)|battery_tray|arm_(F|R)[LR]$|(gear|cage)_(leg|skid|rail|hinge_rod))/, PRINTED = /^(mount_|battery_pad|gps_mast|antenna_clip|power_shelf|electronics_deck|nose_panel|esc_drawer|(gear|cage)_(bracket|tee|foot|arm|mount|centre|lock|collar|stop))/;
+function build(all, buf, gear, gearBuf, C) {
+  const cage = p => /^cage_[LRC]$/.test(p.m), moves = p => /^cage_(gate|hook)_/.test(p.n), left = p => p.lo[1] + p.hi[1] > 0; join1(all.filter(p => !cage(p)), buf); legs = join1(gear, gearBuf); frame = join1(all.filter(p => cage(p) && !moves(p)), buf); CAGE = C;
+  for (const s of [0, 1]) {      // gates turn on the middle rod, hooks on the servo's axle. Number 0 is the right one
+    const own = (re, z, color) => { const m = join1(all.filter(p => re.test(p.n) && left(p) === !!s), buf); m.geometry.translate(0, 0, -z); m.position.z = z; m.material = std(color, { roughness: .6 }); return m; };
+    const g = new THREE.Group(); g.position.set(0, s ? C.side : -C.side, 0); g.rotation.z = Math.PI / 2; inner.add(g); g.updateMatrix(); sets.C.push({ g, gate: own(/^cage_gate_/, C.hinge, "#d9364c"), hook: own(/^cage_hook_/, C.axle, "#ffd23f") });
+  }
+}
 function join1(list, buf) {
   const c = new THREE.Color(), pos = [], nor = [], col = [], idx = []; let base = 0;
   for (const p of list) {
-    if (/^dropper_[LR]$/.test(p.m) || p.m === "nose_walksnail") continue; const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(buf, p.p, p.nv * 3), 3)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(buf, p.p + p.nv * 12, p.nt * 3), 1)); g.computeVertexNormals();
+    if (p.m === "nose_walksnail") continue; const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(buf, p.p, p.nv * 3), 3)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(buf, p.p + p.nv * 12, p.nt * 3), 1)); g.computeVertexNormals();
     if (/^prop_/.test(p.n)) { const o = [0, 1, 2].map(i => (p.lo[i] + p.hi[i]) / 2), r = (p.hi[0] - p.lo[0]) / 2; g.translate(-o[0], -o[1], -o[2]); const m = add(g, std("#3a3d42", { roughness: .4 }), o, inner), d = add(new THREE.CircleGeometry(114, 48), new THREE.MeshBasicMaterial({ color: "#2a2d31", transparent: true, opacity: .16, side: THREE.DoubleSide, depthWrite: false }), o, inner, false); props.push([m, d, /FL|RR/.test(p.n) ? 1 : -1]); continue; }
     PRINTED.test(p.n) ? c.set("#f2f1ec") : CARBON.test(p.n) ? c.set("#2a2c30") : /^clamp_(low|up)/.test(p.n) ? c.set("#c3c7cc") : p.n === "battery_pack" ? c.set("#3b3f46") : c.setRGB(...p.c, THREE.SRGBColorSpace);
     pos.push(g.attributes.position.array); nor.push(g.attributes.normal.array); const C = new Float32Array(p.nv * 3); for (let i = 0; i < C.length; i += 3) c.toArray(C, i); col.push(C); idx.push(g.index.array.map(i => i + base)); base += p.nv;
@@ -97,7 +103,7 @@ function join1(list, buf) {
 }
 
 // ---- the two droppers of each kind. Number 0 (right) drops first. Turned from the simulation axes to the drone's
-const COL = { body: "#f2f1ec", servo: "#2f6fd0", gear: "#ffd23f", bar1: "#d9364c", bar2: "#d9364c", buckle1: "#23262b", buckle2: "#23262b", clamp: "#f2f1ec" }, sets = { A: [], B: [] }; let drops; const boxes = [];
+const COL = { body: "#f2f1ec", servo: "#2f6fd0", gear: "#ffd23f", bar1: "#d9364c", bar2: "#d9364c", buckle1: "#23262b", buckle2: "#23262b", clamp: "#f2f1ec" }; let drops; const boxes = [];
 function droppers(P, first) {
   for (const k of "AB") for (const s of [0, 1]) {
     const g = new THREE.Group(), m = {}, runs = first[k].straps[s + 1]; g.position.set(0, s ? 31 : -31, -2); g.rotation.z = (k === "A" ? 1 : -1) * Math.PI / 2 + s * Math.PI; inner.add(g);
@@ -118,10 +124,15 @@ function pose(d, k, runs, i, f) {      // dropper parts at frame i + f of a reco
   });
 }
 
+function swing(d, i) {      // gate and hook of one side of the cage. The recording of the second drop also has the first gate
+  const n = t < D2 ? 0 : 1, c = clock(n), f = Math.floor(c), G = drops.gate[n + 1], s = i ? 1 : -1, a = mix(G[f][1 - i], G[Math.min(G.length - 1, f + 1)][1 - i], c - f);
+  d.gate.rotation.x = -s * a * Math.PI / 180; d.hook.rotation.y = s * CAGE.turn * Math.PI / 180 * clamp((clock(i) * .02 + .02 - T1 + .11) / .11);
+}
+
 // ---- the story
-const top = () => st.h + .1242, LAND = .157;      // drone origin above the grass: with the boxes hanging st.h over it, and standing on its legs
+const caged = () => st.kind === "C", top = () => st.h + (caged() ? CAGE.under : .1242), land = () => caged() ? CAGE.stand + .002 : .157;      // drone origin above the grass: with the boxes hanging st.h over it, and standing on its legs
 const wave = t => ease((t - .2) / .4) * (1 - ease((t - 2.7) / .4)), jolt = (t, o) => { const e = st.shake * wave(t) * .0099; return o.set(e * Math.sin(31.416 * t), .7 * e * Math.sin(25.761 * t + 1), .35 * e * Math.sin(39.584 * t + 2)); };      // as shift() in park_record.py
-function place(t, o) { const z = top(), b = ease((t - D1 - REC) / MOVE), c = ease((t - LEAVE) / (OUT * 1.6)) / ease(1 / 1.6); return o.set(STEP * b + 14 * c, 2.5 * c, mix(LAND, z, ease(t / UP)) + 3 * c); }
+function place(t, o) { const z = top(), b = ease((t - D1 - REC) / MOVE), c = ease((t - LEAVE) / (OUT * 1.6)) / ease(1 / 1.6); return o.set(STEP * b + 14 * c, 2.5 * c, mix(land(), z, ease(t / UP)) + 3 * c); }
 const p0 = new V3(), p1 = new V3(), p2 = new V3(), sh = new V3(), hov = [new M4(), new M4()], M = new M4(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), one = new V3(1, 1, 1), look = new V3(), eye = new V3();
 let t = 0, on = !matchMedia("(prefers-reduced-motion:reduce)").matches, spin = 0, az = 0, el = 0, zoom = 1;
 const clock = i => clamp((t - (i ? D2 : D1)) / .02 - 1, 0, 203.999), START = D1 - .3;
@@ -129,11 +140,11 @@ function draw(dt) {
   const e = .06, lean = st.tilt * Math.PI / 180 * ease((t - UP) / LEAN) * (1 - ease((t - LEAVE) / 1)); place(t, p0); place(t - e, p1); place(t + e, p2); const ax = (p2.x + p1.x - 2 * p0.x) / e / e, ay = (p2.y + p1.y - 2 * p0.y) / e / e; jolt(t < D2 - MOVE / 2 ? t - D1 : t - D2, sh);
   drone.position.copy(p0).add(sh); drone.rotation.set(lean - Math.atan(ay / 9.8), Math.atan(ax / 9.8), 0); drone.updateMatrixWorld(true); const fast = ease(t / 1.2);
   spin += dt * 34 * fast; for (const [m, d, s] of props) { m.rotation.z = s * spin; d.material.opacity = .16 * fast; } wind.value += dt; arm.rotation.y = -.5 + .42 * Math.sin(wind.value * 6); hov[0].makeTranslation(0, 0, top()); hov[1].makeTranslation(STEP, 0, top());
-  const near = st.cam === "close"; legs.visible = !near;
-  for (const k of "AB") sets[k].forEach((d, i) => {
-    d.g.visible = k === st.kind && !!drops; if (!d.g.visible) return; const c = clock(i), f = Math.floor(c), F = c - f, R = drops.box[`${i + 1}_${st.h}`]; pose(d, k, drops.straps[i + 1], f, F); d.m.body.material.opacity = near ? .4 : 1; d.m.body.castShadow = !near;
+  const near = st.cam === "close"; legs.visible = !near && !caged(); frame.visible = caged();
+  for (const k of "ABC") sets[k].forEach((d, i) => {
+    d.g.visible = k === st.kind && !!drops; if (d.gate) d.gate.visible = d.hook.visible = d.g.visible; if (!d.g.visible) return; const c = clock(i), f = Math.floor(c), F = c - f, R = drops.box[`${i + 1}_${st.h}`]; if (d.gate) swing(d, i); else { pose(d, k, drops.straps[i + 1], f, F); d.m.body.material.opacity = near ? .4 : 1; d.m.body.castShadow = !near; }
     if (c > 0) { const a = R.box[f], b = R.box[Math.min(R.box.length - 1, f + 1)]; Q.set(a[4], a[5], a[6], a[3]).slerp(Q2.set(b[4], b[5], b[6], b[3]), F); M.compose(new V3(mix(a[0], b[0], F), mix(a[1], b[1], F), mix(a[2], b[2], F)), Q, one); boxes[i].matrix.copy(hov[i]).multiply(inner.matrix).multiply(M); }
-    else boxes[i].matrix.copy(drone.matrixWorld).multiply(inner.matrix).multiply(d.g.matrix).multiply(M.makeTranslation(0, 0, -72.2));
+    else boxes[i].matrix.copy(drone.matrixWorld).multiply(inner.matrix).multiply(d.g.matrix).multiply(M.makeTranslation(0, 0, caged() ? 50 - CAGE.under * 1000 : -72.2));
     boxes[i].matrixWorldNeedsUpdate = true;
   });
   // camera: watches the take-off, stays with the boxes when the drone leaves
@@ -144,7 +155,7 @@ function draw(dt) {
   cam.position.copy(eye); cam.lookAt(look); sun.target.position.set(p0.x, p0.y, 0); sun.position.copy(sun.target.position).add(SUN); renderer.render(scene, cam); say();
 }
 let said = ""; function say() {
-  if (!drops) return; const i = t < D2 ? 0 : 1, R = drops.box[`${i + 1}_${st.h}`], s = t - (i ? D2 : D1), n = i ? "second" : "first", w = t < UP ? "Taking off with two kits" : t > LEAVE ? "Both kits down, the straps leave with the drone" : s < T1 - .1 ? `Holding the ${n} kit` : s < T1 ? "The servo opens the latch" : s < T1 + R.fell ? "Falling" : i === 0 && s > REC ? "Moving on" : `The ${n} kit landed`;
+  if (!drops) return; const i = t < D2 ? 0 : 1, R = drops.box[`${i + 1}_${st.h}`], s = t - (i ? D2 : D1), n = i ? "second" : "first", w = t < UP ? "Taking off with two kits" : t > LEAVE ? caged() ? "Both kits down, nothing else fell" : "Both kits down, the straps leave with the drone" : s < T1 - .1 ? `Holding the ${n} kit` : s < T1 ? caged() ? "The servo turns the hook away" : "The servo opens the latch" : s < T1 + R.fell ? "Falling" : i === 0 && s > REC ? "Moving on" : `The ${n} kit landed`;
   if (w !== said) $("say").textContent = said = w; const r = `${R.speed.toFixed(1)} m/s`, a = `${R.tilt}°`; if ($("fast").textContent !== r) $("fast").textContent = r; if ($("lean").textContent !== a) $("lean").textContent = a;
 }
 function size() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; const d = $("dock").offsetHeight; cam.setViewOffset(w, h, 0, Math.round(d * .42), w, h); cam.updateProjectionMatrix(); }
@@ -169,7 +180,7 @@ $("play").onclick = () => { on = !on; sync(); }; $("again").onclick = () => { t 
 const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(u + " " + r.status); return r; });
 async function unpack(r) { const b = await r.arrayBuffer(), h = new Uint8Array(b, 0, 2); return h[0] === 31 && h[1] === 139 ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer() : b; }      // some servers unpack it already
 const J = u => get(u).then(r => r.json());
-Promise.all([J("../model.json"), get("../model.bin.gz").then(unpack), J("latch.json"), J("drops/A_0_0.json"), J("drops/B_0_0.json"), J("scene/trees.json"), get("scene/trees.bin").then(r => r.arrayBuffer()), J("scene/person.json"), document.fonts.load("600 22px Figtree")]).then(async ([model, buf, latch, A, B, meta, bin, fig]) => {
-  kept.A_0_0 = Promise.resolve(A); kept.B_0_0 = Promise.resolve(B); drops = A; await park(meta, bin); person(fig); build(model.parts, buf); droppers(latch, { A, B }); $("dock").hidden = false; size(); addEventListener("resize", size); sync(); requestAnimationFrame(n => { was = n; tick(n); });
+Promise.all([J("gear.json"), get("gear.bin.gz").then(unpack), J("cage.json"), J("drops/C_0_0.json"), J("../model.json"), get("../model.bin.gz").then(unpack), J("latch.json"), J("drops/A_0_0.json"), J("drops/B_0_0.json"), J("scene/trees.json"), get("scene/trees.bin").then(r => r.arrayBuffer()), J("scene/person.json"), document.fonts.load("600 22px Figtree")]).then(async ([gear, gearBuf, cage, C, model, buf, latch, A, B, meta, bin, fig]) => {
+  kept.A_0_0 = Promise.resolve(A); kept.B_0_0 = Promise.resolve(B); kept.C_0_0 = Promise.resolve(C); drops = C; await park(meta, bin); person(fig); build(model.parts, buf, gear.parts, gearBuf, cage); droppers(latch, { A, B }); $("dock").hidden = false; size(); addEventListener("resize", size); sync(); requestAnimationFrame(n => { was = n; tick(n); });
   window.sim = { st, boxes, set(o) { Object.assign(st, o); drops = null; return load(); }, go(x) { t = x; on = false; sync(); }, get t() { return t; }, view(a, e, z) { az = a; el = e; zoom = z; }, D1, D2, T1, LEAVE, END };
 }).catch(e => { $("say").textContent = "The simulation could not load. Reload the page."; console.error(e); });
