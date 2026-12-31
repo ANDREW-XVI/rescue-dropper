@@ -49,7 +49,7 @@ dialog{border:0;border-radius:24px;padding:30px;width:min(460px,calc(100vw - 24p
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #card button{padding:8px 15px}body:has(#tools details[open]) #dock{left:calc(50% + 170px)}
 @media(max-width:1400px){body:has(#tools details[open]) #state{display:none}}@media(max-width:1120px){#state{display:none}}
-@media(max-width:1060px){#apart{display:none}#dock{padding:6px}}
+@media(max-width:1060px){#apart,#reset{display:none}#dock{padding:6px}}
 @media(max-width:860px){header{left:18px;top:16px}h1{font-size:19px}header p{font-size:14px;max-width:calc(100vw - 150px)}#corner{right:12px;top:14px}#corner button{padding:8px 14px}#reset,#corner a{display:none}
 #tools{left:0;right:0;top:auto;bottom:calc(12px + env(safe-area-inset-bottom));justify-content:safe center;overflow-x:auto;scrollbar-width:none}details{flex:none}#tools{gap:3px;padding:0 6px}summary{min-height:44px;padding:0 8px;font-size:13px}#count{margin-left:4px}
 .body{left:8px;right:8px;top:auto;bottom:calc(66px + env(safe-area-inset-bottom));width:auto;max-height:46dvh;padding:20px}
@@ -60,7 +60,7 @@ dialog{border:0;border-radius:24px;padding:30px;width:min(460px,calc(100vw - 24p
 <main id="stage"><canvas id="view" aria-label="3D model of the drone. Drag to turn, scroll to zoom, click a part to see what it is."></canvas></main>
 <p id="loading" role="status">Loading the 3D model (3 MB)</p>
 <header><h1>Modular Rescue Dropper</h1><p><span id="topWeight">2.51</span> kg without boxes, <span id="topHover">7.2</span> min hover <span id="topLoad">with 2 boxes</span></p></header>
-<div id="corner"><a href="drop/">Drop simulation</a><button id="reset">Reset view</button><button class="main" id="commentAll">Comment</button></div>
+<div id="corner"><a href="versions/">All versions</a><a href="drop/">Drop simulation</a><button id="reset">Reset view</button><button class="main" id="commentAll">Comment</button></div>
 <nav id="tools" aria-label="Options">
   <details name="tool" id="log"><summary>Comments <span id="count"></span></summary><div class="body">
     <p id="logSaid" role="status">Loading</p><ul id="logList"></ul><button id="manage" hidden>Delete comments</button>
@@ -86,7 +86,7 @@ dialog{border:0;border-radius:24px;padding:30px;width:min(460px,calc(100vw - 24p
     <div id="result" aria-live="polite"><p class="big"><span id="hover">7.2</span> <small>min <span id="load">with 2 boxes</span></small></p><p id="range"></p>
       <dl><div><dt>Weight without boxes</dt><dd><span id="weight"></span> g</dd></div><div><dt>Hover power</dt><dd><span id="watts"></span> W</dd></div><div><dt>Thrust to weight</dt><dd id="lift"></dd></div></dl></div>
     <p class="fine">An estimate, not a flight test. It uses 80% of the battery, 9 inch two-blade propellers, 200 g per box and the Raspberry Pi camera. Hover time, hover power and thrust to weight count the boxes you choose above. Thrust to weight is at the 90 A battery limit. <span id="why"></span><a id="source" target="_blank" rel="noopener"></a>. The 3D model always shows the 2812 motors and the 4200 mAh battery, without boxes.</p></div></details>
-  <details name="tool"><summary>Show</summary><div class="body"><p style="margin-bottom:14px"><a href="drop/" style="color:var(--ink);font-weight:500">Open the drop simulation</a></p><label class="switch">Wires and plugs<input type="checkbox" role="switch" id="wires" checked></label><label class="switch">Screws and nuts<input type="checkbox" role="switch" id="screws" checked></label></div></details>
+  <details name="tool"><summary>Show</summary><div class="body"><p style="margin-bottom:14px"><a href="drop/" style="color:var(--ink);font-weight:500">Open the drop simulation</a><br><a href="versions/" style="color:var(--ink);font-weight:500">See all versions</a></p><label class="switch">Wires and plugs<input type="checkbox" role="switch" id="wires" checked></label><label class="switch">Screws and nuts<input type="checkbox" role="switch" id="screws" checked></label></div></details>
 </nav>
 <section id="card" hidden aria-live="polite"><h2 id="cardName"></h2><p id="cardInfo"></p><p id="cardNote"></p><div><button class="main" id="commentPart">Comment</button><button id="colourPart">Colour</button><button id="close">Close</button></div></section>
 <div id="dock"><div class="steps"><button data-apart="0">Together</button><button data-apart="50">Modules</button><button data-apart="100">Everything</button></div><input id="apart" type="range" min="0" max="100" value="0" aria-label="Take apart"><span id="apartText"></span></div>
